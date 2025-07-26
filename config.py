@@ -16,7 +16,7 @@ OWNER_USERNAME = getenv("OWNER_USERNAME", "l_HEART_BEAT_l")
 # Random Start Images
 IMG = [
     "https://files.catbox.moe/ppzhv5.jpg",
-    ""https://files.catbox.moe/5eqqkz.jpg,
+    "https://files.catbox.moe/ppzhv5.jpg",
     "https://files.catbox.moe/tnn6eu.jpg",
     "https://telegra.ph/file/d49fbf4c00f839641afe3.jpg",
     "https://telegra.ph/file/cdcdceb3d4fc34675b815.jpg",
