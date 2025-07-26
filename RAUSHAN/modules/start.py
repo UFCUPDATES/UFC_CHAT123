@@ -31,7 +31,7 @@ async def start(_, m: Message):
             text=random.choice(EMOJIOS),
         )
         await asyncio.sleep(1.3)
-        await accha.edit("__ʜᴇʟʟᴏ ʙᴀʙʏ..💋 Mɪꜱꜱᴇᴅ ᴍᴇ?"__")
+        await accha.edit("__ʜᴇʟʟᴏ ʙᴀʙʏ..💋__")
         await asyncio.sleep(0.2)
         await accha.edit("__🦋 I'ᴍ ❛⋏ ꪀ 𝛂 ʏ 𝛂 • ʏᴏᴜʀ ꜱɪʟᴇɴᴛ ʙᴜᴛ ꜱᴀꜱꜱʏ ǫᴜᴇᴇɴ 💬__")
         await asyncio.sleep(0.2)
