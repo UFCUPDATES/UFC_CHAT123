@@ -15,9 +15,9 @@ OWNER_USERNAME = getenv("OWNER_USERNAME", "l_HEART_BEAT_l")
 
 # Random Start Images
 IMG = [
-    "https://telegra.ph/file/00eb565274ccbffcf149d.jpg",
-    "https://telegra.ph/file/396e2af77c4664164de18.jpg",
-    "https://telegra.ph/file/6f92a0e943d68a15169c0.jpg",
+    "https://files.catbox.moe/ppzhv5.jpg",
+    ""https://files.catbox.moe/5eqqkz.jpg,
+    "https://files.catbox.moe/tnn6eu.jpg",
     "https://telegra.ph/file/d49fbf4c00f839641afe3.jpg",
     "https://telegra.ph/file/cdcdceb3d4fc34675b815.jpg",
     "https://telegra.ph/file/cc6259af790c13f98c38c.jpg",
