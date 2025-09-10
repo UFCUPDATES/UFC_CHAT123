@@ -10,7 +10,7 @@ BOT_TOKEN = getenv("BOT_TOKEN", None)
 OWNER_ID = int(getenv("OWNER_ID", "8195333063"))
 MONGO_URL = getenv("MONGO_URL", None)
 SUPPORT_GRP = getenv("SUPPORT_GRP", "UFC_UPDATES")
-UPDATE_CHNL = getenv("UPDATE_CHNL", "UFC_REACTION_BOT")
+UPDATE_CHNL = getenv("UPDATE_CHNL", "https://t.me/MegaLoot_Bazaar")
 OWNER_USERNAME = getenv("OWNER_USERNAME", "l_HEART_BEAT_l")
 
 # Random Start Images
