@@ -1,4 +1,4 @@
-from RAUSHAN import app
+from RAUSHAN import dev
 from pyrogram import filters
 from pyrogram.enums import ChatAction
 from pyrogram.types import Message
@@ -30,7 +30,7 @@ def contains_link(text):
     return bool(re.search(link_pattern, text.lower()))
 
 # ✅ Smart Chat Handler (no storage)
-@app.on_message(filters.text & ~filters.regex(r"^[/#]"))
+@dev.on_message(filters.text & ~filters.regex(r"^[/#]"))
 async def smart_bot_handler(client, message: Message):
     if is_message_for_someone_else(message):
         return
