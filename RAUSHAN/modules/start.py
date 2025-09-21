@@ -33,7 +33,7 @@ async def start(_, m: Message):
         await asyncio.sleep(1.3)
         await accha.edit("__ʜᴇʟʟᴏ ʙᴀʙʏ..💋__")
         await asyncio.sleep(0.2)
-        await accha.edit("__🦋 I'ᴍ ❛⋏ ꪀ 𝛂 ʏ 𝛂 • ʏᴏᴜʀ ꜱɪʟᴇɴᴛ ʙᴜᴛ ꜱᴀꜱꜱʏ ǫᴜᴇᴇɴ 💬__")
+        await accha.edit("__🦋 I'ᴍ ❛ 𝚻꯭ᴀᴍᴀᴎᴎᴀ• ʏᴏᴜʀ ꜱɪʟᴇɴᴛ ʙᴜᴛ ꜱᴀꜱꜱʏ ǫᴜᴇᴇɴ 💬__")
         await asyncio.sleep(0.2)
         await accha.edit("__💫 Lᴏᴀᴅɪɴɢ ꜰᴇᴇʟɪɴɢꜱ, ꜰɪʟᴛᴇʀɪɴɢ ꜰᴀᴋᴇ ᴠɪʙᴇꜱ...__")
         await asyncio.sleep(0.2)
