@@ -15,30 +15,30 @@ OWNER_USERNAME = getenv("OWNER_USERNAME", "l_HEART_BEAT_l")
 
 # Random Start Images
 IMG = [
-    "https://files.catbox.moe/ppzhv5.jpg",
-    "https://files.catbox.moe/ppzhv5.jpg",
-    "https://files.catbox.moe/tnn6eu.jpg",
-    "https://telegra.ph/file/d49fbf4c00f839641afe3.jpg",
-    "https://telegra.ph/file/cdcdceb3d4fc34675b815.jpg",
-    "https://telegra.ph/file/cc6259af790c13f98c38c.jpg",
-    "https://telegra.ph/file/ffa18225730df716d3532.jpg",
-    "https://telegra.ph/file/dc051f4160954159675a2.jpg",
-    "https://telegra.ph/file/e0e0a3f2addbf58b943e8.jpg",
-    "https://telegra.ph/file/2e6d9db59c537c4521440.jpg",
-    "https://telegra.ph/file/f1951920bbd57921d8820.jpg",
-    "https://telegra.ph/file/ece475f9a419442c18f1d.jpg",
-    "https://telegra.ph/file/99a0014129f08eb1a44dc.jpg",
-    "https://telegra.ph/file/ac8e3751509cf4e1b4756.jpg",
-    "https://telegra.ph/file/e07ef19b1f9bbde9909ad.jpg",
-    "https://telegra.ph/file/d3ee41261ed7779f30a89.jpg",
+    "https://files.catbox.moe/n5nj81.jpg",
+    "https://files.catbox.moe/v1s2j0.jpg",
+    "https://files.catbox.moe/mbcwp7.jpg",
+    "https://files.catbox.moe/rsvy3l.jpg",
+    "https://files.catbox.moe/n5nj81.jpg",
+    "https://files.catbox.moe/v1s2j0.jpg",
+    "https://files.catbox.moe/rsvy3l.jpg",
+    "https://files.catbox.moe/n5nj81.jpg",
+    "https://files.catbox.moe/rsvy3l.jpg",
+    "https://files.catbox.moe/rsvy3l.jpg",
+    "https://files.catbox.moe/rsvy3l.jpg",
+    "https://files.catbox.moe/v1s2j0.jpg",
+    "https://files.catbox.moe/rsvy3l.jpg",
+    "https://files.catbox.moe/mbcwp7.jpg",
+    "https://files.catbox.moe/v1s2j0.jpg",
+    "https://files.catbox.moe/n5nj81.jpg",
 ]
 
 
 # Random Stickers
 STICKER = [
-    "CAACAgEAAxkBAAIJomRdLhVJVebkx0JRsp1STwTv3t3eAAJrAgAClpxhRD4z4bgqlIF0LwQ",
-    "CAACAgUAAxkBAAIJo2RdLhjLjCpmPipMT8ksrqwUjGAIAAK1BQACLZ8oVFVNmhalU8eOLwQ",
-    "CAACAgUAAxkBAAIJpGRdLkpU7t2WDj9zUFgCJ5uHUdGHAALTBAAC59CYV3t9x-f0tt4OLwQ",
+    "CAACAgUAAxkBAAEBVQlomyMVxIgWqJlXt8A3qXM1A2F0SQAC8hcAApMo2FTM-votZN5grR4E",
+    "CAACAgUAAxkBAAEBVQJomyLjzGn6HBR0qg00U_Z5KuFPhAACrRcAAiWZ2VQe8gd5Mo6vPR4E",
+    "CAACAgUAAxkBAAEBVPpomyLIlh2RagaaYEF8gEis4Q17IwACgBYAApDK2VTv_3S15PHWIB4E",
 ]
 
 
