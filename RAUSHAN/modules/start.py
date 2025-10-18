@@ -37,7 +37,7 @@ async def start(_, m: Message):
         await asyncio.sleep(0.2)
         await accha.edit("__💫 Lᴏᴀᴅɪɴɢ ꜰᴇᴇʟɪɴɢꜱ, ꜰɪʟᴛᴇʀɪɴɢ ꜰᴀᴋᴇ ᴠɪʙᴇꜱ...__")
         await asyncio.sleep(0.2)
-        await accha.edit("__👑 Aɴᴀʏᴀ Bᴏᴛ ɪꜱ ʟɪᴠᴇ... ᴛɪᴍᴇ ᴛᴏ ꜱᴘʀᴇᴀᴅ ꜱᴏᴍᴇ ꜱᴘᴀʀᴋʟᴇ ✨__")
+        await accha.edit("__👑𝚻꯭ᴀᴍᴀᴎᴎᴀ Bᴏᴛ ɪꜱ ʟɪᴠᴇ... ᴛɪᴍᴇ ᴛᴏ ꜱᴘʀᴇᴀᴅ ꜱᴏᴍᴇ ꜱᴘᴀʀᴋʟᴇ ✨__")
         await asyncio.sleep(0.2)
         await accha.delete()
         umm = await m.reply_sticker(sticker=random.choice(STICKER))
