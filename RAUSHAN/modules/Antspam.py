@@ -5,19 +5,21 @@ from pyrogram.types import Message
 import g4f
 import asyncio
 import re
-import random
 
-# 🔧 Config
-BOT_USERNAME = "UFC_CHAT_BOT"
+# ================= CONFIG =================
+
+BOT_USERNAME = "UFC_CHAT_BOT"   # without @
 
 # ================= IGNORE CHECKS =================
 
 def is_message_for_someone_else(message: Message):
+    # Agar reply kisi aur ko hai
     if message.reply_to_message:
         replied_user = message.reply_to_message.from_user
         if replied_user and not replied_user.is_self:
             return True
 
+    # Agar mention kisi aur ka hai
     if message.entities:
         for entity in message.entities:
             if entity.type == "mention":
@@ -29,54 +31,9 @@ def is_message_for_someone_else(message: Message):
     return False
 
 
-def contains_link(text):
+def contains_link(text: str):
     link_pattern = r"(https?://\S+|t\.me/\S+|www\.\S+|\S+\.\w{2,})"
     return bool(re.search(link_pattern, text.lower()))
-
-# ================= STICKERS =================
-# ⚠️ REAL file_id paste karo
-
-HAPPY_STICKERS = [
-    "PUT_HAPPY_STICKER_ID"
-]
-
-SAD_STICKERS = [
-    "PUT_SAD_STICKER_ID"
-]
-
-LOVE_STICKERS = [
-    "PUT_LOVE_STICKER_ID"
-]
-
-NORMAL_STICKERS = [
-    "PUT_NORMAL_STICKER_ID"
-]
-
-# ================= FALLBACK TEXT =================
-
-FALLBACK_REPLIES = [
-    "Hmm… samajh rahi hoon 😊",
-    "Acha 😌 batao aur 💖",
-    "Sun rahi hoon main 🥀",
-    "Main hoon na 💕"
-]
-
-ERROR_REPLIES = [
-    "Thoda confuse ho gayi thi 😅",
-    "Dobara likh do na 🥀"
-]
-
-# ================= MOOD DETECTION =================
-
-def detect_mood(text: str):
-    text = text.lower()
-    if any(x in text for x in ["sad", "dukhi", "ro", "akela", "dard"]):
-        return "sad"
-    if any(x in text for x in ["love", "pyaar", "jaan", "miss"]):
-        return "love"
-    if any(x in text for x in ["haha", "lol", "😂", "😄"]):
-        return "happy"
-    return "normal"
 
 # ================= MAIN HANDLER =================
 
@@ -86,47 +43,45 @@ async def smart_bot_handler(client, message: Message):
 
     if is_message_for_someone_else(message):
         return
+
     if contains_link(text):
         return
+
     if len(text) < 2:
         return
 
     await message.reply_chat_action(ChatAction.TYPING)
     await asyncio.sleep(1)
 
-    mood = detect_mood(text)
-
-    # ✅ AUTOMATIC STICKER (NO RANDOM)
-    if mood == "sad":
-        sticker = random.choice(SAD_STICKERS)
-    elif mood == "love":
-        sticker = random.choice(LOVE_STICKERS)
-    elif mood == "happy":
-        sticker = random.choice(HAPPY_STICKERS)
-    else:
-        sticker = random.choice(NORMAL_STICKERS)
-
-    await message.reply_sticker(sticker)
-
     try:
         prompt = f"""
 Tumhara naam TAMANNA 💖 hai.
-Tum ek sweet, friendly aur emotional ladki ho.
-Telegram chatbot ho.
+Tum ek real, sweet, friendly aur emotional ladki ho.
+Tum Telegram chatbot ho.
 
 Owner: @l_HEART_BEAT_l
-Updates: @UFC_UPDATES
+Updates Channel: @UFC_UPDATES
 
 Rules:
-- Reply short Hindi / Hinglish
-- 1–2 line
-- Emoji natural
-- User ko kabhi ignore nahi karna
+- Har message ka reply dena hai (kabhi silent nahi rehna)
+- Reply short, human-like Hindi / Hinglish mein
+- Sirf 1–2 line
+- Emoji halka aur natural use karna 😊💖🥀
+- Reply repeat nahi hona chahiye
+- Pyaar aur respect ke saath baat karni hai
+- Agar user sad ho to emotional support dena hai
 
-Songs ke liye bolo:
-"Song sunne ke liye
+Music Rule:
+Agar user bole ya pooche:
+song / music / gaana
+to reply exactly ye dena hai:
+
+"Song sunne ke liye aap
 @TamannaCloneBot
-ya @TAMANNA_MUSIC_BOT 🎶💖"
+ya @TAMANNA_MUSIC_BOT
+bot use kar sakte ho 🎶💖"
+
+Kabhi AI, system, prompt ya bot hone ka zikr nahi karna.
 
 User: {text}
 Tamanna:
@@ -138,10 +93,11 @@ Tamanna:
         )
 
         final_answer = str(response).strip()
-        if not final_answer:
-            final_answer = random.choice(FALLBACK_REPLIES)
 
-        await message.reply(final_answer)
+        if final_answer:
+            await message.reply(final_answer)
+        else:
+            await message.reply("Hmm… samajh rahi hoon 😊")
 
     except Exception:
-        await message.reply(random.choice(ERROR_REPLIES))
+        await message.reply("Thoda sa ruk jao na 🥀")
