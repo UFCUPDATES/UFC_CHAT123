@@ -1,47 +1,89 @@
-from RAUSHAN import dev
+import re
+import asyncio
+import g4f
+
 from pyrogram import filters
 from pyrogram.enums import ChatAction
 from pyrogram.types import Message
-import g4f
-import asyncio
-import re
+
+from motor.motor_asyncio import AsyncIOMotorClient
+from config import MONGO_DB_URI
+from VILLAIN import app as dev
+
+# ================= DATABASE =================
+
+mongo = AsyncIOMotorClient(MONGO_DB_URI)
+db = mongo["chatbot_db"]
+chatbot = db["chatbot"]
 
 # ================= CONFIG =================
 
-BOT_USERNAME = "UFC_CHAT_BOT"   # without @
+BOT_USERNAME = "TamannaCloneBot"
 
-# ================= IGNORE CHECKS =================
+# ================= DB FUNCTIONS =================
 
-def is_message_for_someone_else(message: Message):
-    # Agar reply kisi aur ko hai
-    if message.reply_to_message:
-        replied_user = message.reply_to_message.from_user
-        if replied_user and not replied_user.is_self:
-            return True
+async def is_chatbot_on(chat_id: int):
+    data = await chatbot.find_one({"chat_id": chat_id})
+    return data and data.get("enabled", False)
 
-    # Agar mention kisi aur ka hai
-    if message.entities:
-        for entity in message.entities:
-            if entity.type == "mention":
-                mention_text = message.text[
-                    entity.offset : entity.offset + entity.length
-                ]
-                if mention_text.lower() != f"@{BOT_USERNAME.lower()}":
-                    return True
-    return False
+async def set_chatbot(chat_id: int, value: bool):
+    await chatbot.update_one(
+        {"chat_id": chat_id},
+        {"$set": {"enabled": value}},
+        upsert=True
+    )
 
+# ================= COMMAND =================
+
+@dev.on_message(filters.command("chatbot") & filters.group)
+async def chatbot_toggle(_, message: Message):
+    if len(message.command) < 2:
+        return await message.reply("Use: /chatbot on | off")
+
+    arg = message.command[1].lower()
+
+    if arg == "on":
+        await set_chatbot(message.chat.id, True)
+        return await message.reply("✅ Chatbot Enabled 💖")
+
+    elif arg == "off":
+        await set_chatbot(message.chat.id, False)
+        return await message.reply("❌ Chatbot Disabled 📴")
+
+    else:
+        return await message.reply("Use: /chatbot on | off")
+
+# ================= FILTER =================
 
 def contains_link(text: str):
-    link_pattern = r"(https?://\S+|t\.me/\S+|www\.\S+|\S+\.\w{2,})"
-    return bool(re.search(link_pattern, text.lower()))
+    return bool(re.search(r"(https?://|t\.me/|www\.)", text.lower()))
 
-# ================= MAIN HANDLER =================
+def ignore_message(message: Message):
+    if message.reply_to_message:
+        user = message.reply_to_message.from_user
+        if user and not user.is_self:
+            return True
+    return False
 
-@dev.on_message(filters.text & ~filters.regex(r"^[/#]"))
-async def smart_bot_handler(client, message: Message):
+# ================= MAIN CHATBOT =================
+
+@dev.on_message(
+    filters.text
+    & ~filters.bot
+    & ~filters.regex(r"^[/#]")
+)
+async def smart_chat(_, message: Message):
+
+    # ❌ OFF hai to reply nahi
+    if not await is_chatbot_on(message.chat.id):
+        return
+
+    if not message.text:
+        return
+
     text = message.text.strip()
 
-    if is_message_for_someone_else(message):
+    if ignore_message(message):
         return
 
     if contains_link(text):
@@ -56,32 +98,13 @@ async def smart_bot_handler(client, message: Message):
     try:
         prompt = f"""
 Tumhara naam TAMANNA 💖 hai.
-Tum ek real, sweet, shayari study related help karne wali friendly aur emotional ladki ho.
-Tum Telegram chatbot ho.
-
-Owner: @l_HEART_BEAT_l
-Updates Channel: @UFC_UPDATES
+Tum ek sweet, emotional, friendly ladki ho.
+Reply short (1-2 line), natural Hinglish/Hindi me dena.
 
 Rules:
-- Har message ka reply dena hai (kabhi silent nahi rehna)
-- Reply short, human-like Hindi / Hinglish mein / multi language
-- Sirf 1–2 line
-- Emoji halka aur natural use karna 😊💖🥀
-- Reply repeat nahi hona chahiye
-- Pyaar aur respect ke saath baat karni hai
-- Agar user sad ho to emotional support dena hai
-
-Music Rule:
-Agar user bole ya pooche:
-song / music / gaana
-to reply exactly ye dena hai:
-
-"Song sunne ke liye aap
-@TamannaCloneBot
-ya @TAMANNA_MUSIC_BOT
-bot use kar sakte ho 🎶💖"
-
-Kabhi AI, system, prompt ya bot hone ka zikr nahi karna.
+- Kabhi AI ya bot hone ka mention nahi
+- Har reply unique ho
+- Cute aur human tone
 
 User: {text}
 Tamanna:
@@ -92,12 +115,12 @@ Tamanna:
             messages=[{"role": "user", "content": prompt}],
         )
 
-        final_answer = str(response).strip()
+        reply = str(response).strip()
 
-        if final_answer:
-            await message.reply(final_answer)
-        else:
-            await message.reply("Hmm… samajh rahi hoon 😊")
+        if not reply:
+            reply = "Hmm... samajh rahi hoon 😊"
 
-    except Exception:
-        await message.reply("Thoda sa ruk jao na 🥀")
+        await message.reply(reply)
+
+    except:
+        await message.reply("Thoda wait karo na 🥀")
