@@ -7,18 +7,18 @@ from pyrogram.enums import ChatAction, ChatType
 from pyrogram.types import Message
 from motor.motor_asyncio import AsyncIOMotorClient
 
-from config import MONGO_DB_URI, OWNER_ID
+from config import MONGO_URL, OWNER_ID
 from VILLAIN import app as dev
 
 # ================= DATABASE =================
 
-mongo = AsyncIOMotorClient(MONGO_DB_URI)
+mongo = AsyncIOMotorClient(MONGO_URL)
 db = mongo["chatbot_db"]
 chatbot = db["chatbot_settings"]
 
 # ================= CONFIG =================
 
-BOT_USERNAME = "@TamannaChatRobot"  # without @
+BOT_USERNAME = "TamannaChatRobot"  # without @
 
 # ================= DB FUNCTIONS =================
 
@@ -50,16 +50,13 @@ def contains_link(text: str) -> bool:
 
 
 def is_for_bot(message: Message) -> bool:
-    # Private me hamesha bot ke liye hi maan lo
     if message.chat.type == ChatType.PRIVATE:
         return True
 
-    # Bot ke message ko direct reply ho
     if message.reply_to_message and message.reply_to_message.from_user:
         if message.reply_to_message.from_user.is_self:
             return True
 
-    # Bot mention ho
     if message.text and f"@{BOT_USERNAME.lower()}" in message.text.lower():
         return True
 
@@ -111,7 +108,6 @@ async def chatbot_toggle(_, message: Message):
 
     arg = message.command[1].lower()
 
-    # Group me admin/owner only
     if message.chat.type in [ChatType.GROUP, ChatType.SUPERGROUP]:
         member = await dev.get_chat_member(message.chat.id, message.from_user.id)
         if member.status not in ["administrator", "creator"]:
@@ -154,7 +150,6 @@ async def smart_chat(_, message: Message):
     if contains_link(text):
         return
 
-    # Private: toggle ka respect karega, group: toggle + mention/reply required
     enabled = await is_chatbot_on(message.chat.id)
     if not enabled:
         return
