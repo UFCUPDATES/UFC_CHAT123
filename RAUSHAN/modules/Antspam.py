@@ -3,13 +3,12 @@ import asyncio
 import inspect
 import g4f
 
-from pyrogram import filters
+from pyrogram import Client, filters
 from pyrogram.enums import ChatAction, ChatType, ChatMemberStatus
 from pyrogram.types import Message
 from motor.motor_asyncio import AsyncIOMotorClient
 
 from config import MONGO_URL, OWNER_ID
-from RAUSHAN import app as dev
 
 # ================= DATABASE =================
 
@@ -44,11 +43,11 @@ def is_owner(user_id: int) -> bool:
     return user_id == OWNER_ID
 
 
-async def is_admin(chat_id: int, user_id: int) -> bool:
+async def is_admin(client: Client, chat_id: int, user_id: int) -> bool:
     if is_owner(user_id):
         return True
     try:
-        member = await dev.get_chat_member(chat_id, user_id)
+        member = await client.get_chat_member(chat_id, user_id)
         return member.status in [ChatMemberStatus.ADMINISTRATOR, ChatMemberStatus.OWNER]
     except Exception:
         return False
@@ -123,26 +122,23 @@ Tamanna:
 """
 
     try:
-        if hasattr(g4f, "ChatCompletion"):
-            result = g4f.ChatCompletion.create(
-                model=getattr(getattr(g4f, "models", object()), "gpt_4", None),
-                messages=[{"role": "user", "content": prompt}],
-            )
+        result = g4f.ChatCompletion.create(
+            model=getattr(getattr(g4f, "models", object()), "gpt_4", None),
+            messages=[{"role": "user", "content": prompt}],
+        )
 
-            if inspect.isawaitable(result):
-                result = await result
+        if inspect.isawaitable(result):
+            result = await result
 
-            return clean_reply(result)
+        return clean_reply(result)
 
     except Exception:
-        pass
-
-    return "Thoda wait karo na 🥀"
+        return "Thoda wait karo na 🥀"
 
 # ================= TOGGLE COMMAND =================
 
-@dev.on_message(filters.command("chatbot") & ~filters.bot)
-async def chatbot_toggle(_, message: Message):
+@Client.on_message(filters.command("chatbot") & ~filters.bot)
+async def chatbot_toggle(client: Client, message: Message):
     if not message.from_user:
         return
 
@@ -155,7 +151,7 @@ async def chatbot_toggle(_, message: Message):
     arg = message.command[1].lower()
 
     if message.chat.type in [ChatType.GROUP, ChatType.SUPERGROUP]:
-        if not await is_admin(message.chat.id, message.from_user.id):
+        if not await is_admin(client, message.chat.id, message.from_user.id):
             return await message.reply_text("❌ Only admins can use this.")
 
     if arg == "on":
@@ -170,8 +166,8 @@ async def chatbot_toggle(_, message: Message):
 
 # ================= STATUS COMMAND =================
 
-@dev.on_message(filters.command("chatbotstatus") & ~filters.bot)
-async def chatbot_status(_, message: Message):
+@Client.on_message(filters.command("chatbotstatus") & ~filters.bot)
+async def chatbot_status(client: Client, message: Message):
     enabled = await is_chatbot_on(message.chat.id)
     if enabled:
         return await message.reply_text("✅ Chatbot is enabled here.")
@@ -179,14 +175,14 @@ async def chatbot_status(_, message: Message):
 
 # ================= MAIN CHATBOT =================
 
-@dev.on_message(
+@Client.on_message(
     filters.text
     & ~filters.bot
     & ~filters.me
     & ~filters.via_bot
     & ~filters.regex(r"^[/#]")
 )
-async def smart_chat(_, message: Message):
+async def smart_chat(client: Client, message: Message):
     if not message.from_user or not message.text:
         return
 
