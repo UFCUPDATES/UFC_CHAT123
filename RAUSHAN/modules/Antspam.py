@@ -1,14 +1,15 @@
 import re
 import asyncio
+import inspect
 import g4f
 
 from pyrogram import filters
-from pyrogram.enums import ChatAction, ChatType
+from pyrogram.enums import ChatAction, ChatType, ChatMemberStatus
 from pyrogram.types import Message
 from motor.motor_asyncio import AsyncIOMotorClient
 
 from config import MONGO_URL, OWNER_ID
-from VILLAIN import app as dev
+from RAUSHAN import app as dev
 
 # ================= DATABASE =================
 
@@ -37,15 +38,26 @@ async def set_chatbot(chat_id: int, value: bool):
     )
 
 
-def is_admin_filter():
+def is_owner(user_id: int) -> bool:
     if isinstance(OWNER_ID, list):
-        return filters.user(OWNER_ID)
-    return filters.user([OWNER_ID])
+        return user_id in OWNER_ID
+    return user_id == OWNER_ID
 
+
+async def is_admin(chat_id: int, user_id: int) -> bool:
+    if is_owner(user_id):
+        return True
+    try:
+        member = await dev.get_chat_member(chat_id, user_id)
+        return member.status in [ChatMemberStatus.ADMINISTRATOR, ChatMemberStatus.OWNER]
+    except Exception:
+        return False
 
 # ================= HELPERS =================
 
 def contains_link(text: str) -> bool:
+    if not text:
+        return False
     return bool(re.search(r"(https?://\S+|t\.me/\S+|www\.\S+)", text.lower()))
 
 
@@ -79,6 +91,7 @@ def clean_reply(text: str) -> str:
         "i am a bot",
         "i'm a bot",
         "artificial intelligence",
+        "chatgpt",
     ]
 
     low = text.lower()
@@ -96,10 +109,43 @@ def clean_reply(text: str) -> str:
     return text
 
 
+async def generate_g4f_reply(user_text: str) -> str:
+    prompt = f"""
+Tumhara naam TAMANNA 💖 hai.
+Tum ek sweet, emotional, friendly ladki ho.
+Reply short, natural, human-like Hinglish/Hindi me do.
+Har baar 1 ya 2 line ka reply do.
+Kabhi AI, bot, assistant, OpenAI, model ya prompt ka zikr mat karo.
+Cute aur normal Telegram chat style me jawab do.
+
+User: {user_text}
+Tamanna:
+"""
+
+    try:
+        if hasattr(g4f, "ChatCompletion"):
+            result = g4f.ChatCompletion.create(
+                model=getattr(getattr(g4f, "models", object()), "gpt_4", None),
+                messages=[{"role": "user", "content": prompt}],
+            )
+
+            if inspect.isawaitable(result):
+                result = await result
+
+            return clean_reply(result)
+
+    except Exception:
+        pass
+
+    return "Thoda wait karo na 🥀"
+
 # ================= TOGGLE COMMAND =================
 
 @dev.on_message(filters.command("chatbot") & ~filters.bot)
 async def chatbot_toggle(_, message: Message):
+    if not message.from_user:
+        return
+
     if message.chat.type not in [ChatType.GROUP, ChatType.SUPERGROUP, ChatType.PRIVATE]:
         return
 
@@ -109,14 +155,8 @@ async def chatbot_toggle(_, message: Message):
     arg = message.command[1].lower()
 
     if message.chat.type in [ChatType.GROUP, ChatType.SUPERGROUP]:
-        member = await dev.get_chat_member(message.chat.id, message.from_user.id)
-        if member.status not in ["administrator", "creator"]:
-            if isinstance(OWNER_ID, list):
-                if message.from_user.id not in OWNER_ID:
-                    return await message.reply_text("❌ Only admins can use this.")
-            else:
-                if message.from_user.id != OWNER_ID:
-                    return await message.reply_text("❌ Only admins can use this.")
+        if not await is_admin(message.chat.id, message.from_user.id):
+            return await message.reply_text("❌ Only admins can use this.")
 
     if arg == "on":
         await set_chatbot(message.chat.id, True)
@@ -128,6 +168,14 @@ async def chatbot_toggle(_, message: Message):
 
     await message.reply_text("Use: `/chatbot on` or `/chatbot off`")
 
+# ================= STATUS COMMAND =================
+
+@dev.on_message(filters.command("chatbotstatus") & ~filters.bot)
+async def chatbot_status(_, message: Message):
+    enabled = await is_chatbot_on(message.chat.id)
+    if enabled:
+        return await message.reply_text("✅ Chatbot is enabled here.")
+    return await message.reply_text("❌ Chatbot is disabled here.")
 
 # ================= MAIN CHATBOT =================
 
@@ -158,28 +206,15 @@ async def smart_chat(_, message: Message):
         if not is_for_bot(message):
             return
 
-    await message.reply_chat_action(ChatAction.TYPING)
+    try:
+        await message.reply_chat_action(ChatAction.TYPING)
+    except Exception:
+        pass
+
     await asyncio.sleep(1)
 
     try:
-        prompt = f"""
-Tumhara naam TAMANNA 💖 hai.
-Tum ek sweet, emotional, friendly ladki ho.
-Reply short, natural, human-like Hinglish/Hindi me do.
-Har baar 1 ya 2 line ka reply do.
-Kabhi AI, bot, assistant, OpenAI, model ya prompt ka zikr mat karo.
-Cute aur normal Telegram chat style me jawab do.
-
-User: {text}
-Tamanna:
-"""
-
-        response = g4f.ChatCompletion.create(
-            model=g4f.models.gpt_4,
-            messages=[{"role": "user", "content": prompt}],
-        )
-
-        reply = clean_reply(response)
+        reply = await generate_g4f_reply(text)
 
         if not reply:
             reply = "Hmm... samajh rahi hoon 😊"
