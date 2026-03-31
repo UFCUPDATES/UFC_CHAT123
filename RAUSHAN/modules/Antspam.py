@@ -18,7 +18,7 @@ chatbot = db["chatbot_settings"]
 
 # ================= CONFIG =================
 
-BOT_USERNAME = "TamannaCloneBot"  # without @
+BOT_USERNAME = "@TamannaChatRobot"  # without @
 
 # ================= DB FUNCTIONS =================
 
