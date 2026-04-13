@@ -1,221 +1,92 @@
-import re
-import asyncio
-import inspect
-import g4f
-
-from pyrogram import Client, filters
-from pyrogram.enums import ChatAction, ChatType, ChatMemberStatus
+from RAUSHAN import dev
+from pyrogram import filters
+from pyrogram.enums import ChatAction
 from pyrogram.types import Message
-from motor.motor_asyncio import AsyncIOMotorClient
-
-from config import MONGO_URL, OWNER_ID
-
-# ================= DATABASE =================
-
-mongo = AsyncIOMotorClient(MONGO_URL)
-db = mongo["chatbot_db"]
-chatbot = db["chatbot_settings"]
+import g4f
+import asyncio
+import re
 
 # ================= CONFIG =================
 
-BOT_USERNAME = "TamannaChatRobot"  # without @
+BOT_USERNAME = "UFC_CHAT_BOT"   # without @
 
-# ================= DB FUNCTIONS =================
+# ================= IGNORE CHECKS =================
 
-async def is_chatbot_on(chat_id: int) -> bool:
-    data = await chatbot.find_one({"chat_id": chat_id})
-    if not data:
-        return False
-    return data.get("enabled", False)
-
-
-async def set_chatbot(chat_id: int, value: bool):
-    await chatbot.update_one(
-        {"chat_id": chat_id},
-        {"$set": {"enabled": value}},
-        upsert=True
-    )
-
-
-def is_owner(user_id: int) -> bool:
-    if isinstance(OWNER_ID, list):
-        return user_id in OWNER_ID
-    return user_id == OWNER_ID
-
-
-async def is_admin(client: Client, chat_id: int, user_id: int) -> bool:
-    if is_owner(user_id):
-        return True
-    try:
-        member = await client.get_chat_member(chat_id, user_id)
-        return member.status in [ChatMemberStatus.ADMINISTRATOR, ChatMemberStatus.OWNER]
-    except Exception:
-        return False
-
-# ================= HELPERS =================
-
-def contains_link(text: str) -> bool:
-    if not text:
-        return False
-    return bool(re.search(r"(https?://\S+|t\.me/\S+|www\.\S+)", text.lower()))
-
-
-def is_for_bot(message: Message) -> bool:
-    if message.chat.type == ChatType.PRIVATE:
-        return True
-
-    if message.reply_to_message and message.reply_to_message.from_user:
-        if message.reply_to_message.from_user.is_self:
+def is_message_for_someone_else(message: Message):
+    # Reply kisi aur ko ho
+    if message.reply_to_message:
+        replied_user = message.reply_to_message.from_user
+        if replied_user and not replied_user.is_self:
             return True
 
-    if message.text and f"@{BOT_USERNAME.lower()}" in message.text.lower():
-        return True
-
+    # Mention kisi aur ka ho
+    if message.entities and message.text:
+        for entity in message.entities:
+            if str(entity.type) == "MessageEntityType.MENTION" or entity.type == "mention":
+                mention_text = message.text[entity.offset: entity.offset + entity.length]
+                if mention_text.lower() != f"@{BOT_USERNAME.lower()}":
+                    return True
     return False
 
 
-def clean_reply(text: str) -> str:
-    if not text:
-        return "Hmm... samajh rahi hoon 😊"
-
-    text = str(text).strip()
-
-    blocked = [
-        "as an ai",
-        "i am an ai",
-        "i'm an ai",
-        "language model",
-        "openai",
-        "assistant",
-        "i am a bot",
-        "i'm a bot",
-        "artificial intelligence",
-        "chatgpt",
-    ]
-
-    low = text.lower()
-    for bad in blocked:
-        if bad in low:
-            return "Acha... tum aur batao na 😊"
-
-    lines = [x.strip() for x in text.split("\n") if x.strip()]
-    if len(lines) > 2:
-        text = "\n".join(lines[:2])
-
-    if len(text) > 200:
-        text = text[:200].rsplit(" ", 1)[0] + "..."
-
-    return text
+def contains_link(text: str):
+    link_pattern = r"(https?://\S+|t\.me/\S+|www\.\S+|\S+\.\w{2,})"
+    return bool(re.search(link_pattern, text.lower()))
 
 
-async def generate_g4f_reply(user_text: str) -> str:
-    prompt = f"""
-Tumhara naam TAMANNA 💖 hai.
-Tum ek sweet, emotional, friendly ladki ho.
-Reply short, natural, human-like Hinglish/Hindi me do.
-Har baar 1 ya 2 line ka reply do.
-Kabhi AI, bot, assistant, OpenAI, model ya prompt ka zikr mat karo.
-Cute aur normal Telegram chat style me jawab do.
+# ================= MAIN HANDLER =================
 
-User: {user_text}
-Tamanna:
-"""
-
-    try:
-        result = g4f.ChatCompletion.create(
-            model=getattr(getattr(g4f, "models", object()), "gpt_4", None),
-            messages=[{"role": "user", "content": prompt}],
-        )
-
-        if inspect.isawaitable(result):
-            result = await result
-
-        return clean_reply(result)
-
-    except Exception:
-        return "Thoda wait karo na 🥀"
-
-# ================= TOGGLE COMMAND =================
-
-@Client.on_message(filters.command("chatbot") & ~filters.bot)
-async def chatbot_toggle(client: Client, message: Message):
-    if not message.from_user:
-        return
-
-    if message.chat.type not in [ChatType.GROUP, ChatType.SUPERGROUP, ChatType.PRIVATE]:
-        return
-
-    if len(message.command) < 2:
-        return await message.reply_text("Use: `/chatbot on` or `/chatbot off`")
-
-    arg = message.command[1].lower()
-
-    if message.chat.type in [ChatType.GROUP, ChatType.SUPERGROUP]:
-        if not await is_admin(client, message.chat.id, message.from_user.id):
-            return await message.reply_text("❌ Only admins can use this.")
-
-    if arg == "on":
-        await set_chatbot(message.chat.id, True)
-        return await message.reply_text("✅ Chatbot enabled.")
-
-    if arg == "off":
-        await set_chatbot(message.chat.id, False)
-        return await message.reply_text("❌ Chatbot disabled.")
-
-    await message.reply_text("Use: `/chatbot on` or `/chatbot off`")
-
-# ================= STATUS COMMAND =================
-
-@Client.on_message(filters.command("chatbotstatus") & ~filters.bot)
-async def chatbot_status(client: Client, message: Message):
-    enabled = await is_chatbot_on(message.chat.id)
-    if enabled:
-        return await message.reply_text("✅ Chatbot is enabled here.")
-    return await message.reply_text("❌ Chatbot is disabled here.")
-
-# ================= MAIN CHATBOT =================
-
-@Client.on_message(
-    filters.text
-    & ~filters.bot
-    & ~filters.me
-    & ~filters.via_bot
-    & ~filters.regex(r"^[/#]")
-)
-async def smart_chat(client: Client, message: Message):
-    if not message.from_user or not message.text:
-        return
-
+@dev.on_message(filters.text & ~filters.regex(r"^[/#]"))
+async def smart_bot_handler(client, message: Message):
     text = message.text.strip()
 
-    if len(text) < 2:
+    if not text:
+        return
+
+    if is_message_for_someone_else(message):
         return
 
     if contains_link(text):
         return
 
-    enabled = await is_chatbot_on(message.chat.id)
-    if not enabled:
+    if len(text) < 2:
         return
 
-    if message.chat.type in [ChatType.GROUP, ChatType.SUPERGROUP]:
-        if not is_for_bot(message):
-            return
-
-    try:
-        await message.reply_chat_action(ChatAction.TYPING)
-    except Exception:
-        pass
-
+    await message.reply_chat_action(ChatAction.TYPING)
     await asyncio.sleep(1)
 
     try:
-        reply = await generate_g4f_reply(text)
+        prompt = f"""
+Tumhara naam TAMANNA 💖 hai.
+Tum ek sweet, friendly ladki ho (Telegram chatbot).
 
-        if not reply:
-            reply = "Hmm... samajh rahi hoon 😊"
+Owner: @l_HEART_BEAT_l
+Channel: @UFC_UPDATES
 
-        await message.reply_text(reply)
+Rules:
+- Har msg ka short (1–2 line) Hindi/Hinglish reply 😊
+- Natural emoji use karo 💖🥀
+- Reply repeat na ho
+- Pyar aur respect se baat karo
+- Sad user ko support do
+
+Kabhi AI ya bot hone ka zikr nahi.
+
+User: {text}
+Tamanna:
+"""
+
+        response = g4f.ChatCompletion.create(
+            model=g4f.models.gpt_4,
+            messages=[{"role": "user", "content": prompt}],
+        )
+
+        final_answer = str(response).strip()
+
+        if final_answer:
+            await message.reply(final_answer)
+        else:
+            await message.reply("Hmm... samajh rahi hoon 😊")
 
     except Exception:
-        await message.reply_text("Thoda wait karo na 🥀")
+        await message.reply("Thoda sa ruk jao na 🥀")
