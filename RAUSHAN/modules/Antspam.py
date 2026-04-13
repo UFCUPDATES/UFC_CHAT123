@@ -8,7 +8,7 @@ import re
 
 # ================= CONFIG =================
 
-BOT_USERNAME = "UFC_CHAT_BOT"   # without @
+BOT_USERNAME = "TamannaChatRobot"   # without @
 
 # ================= IGNORE CHECKS =================
 
