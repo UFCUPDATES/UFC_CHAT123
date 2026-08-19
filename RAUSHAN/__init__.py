@@ -31,7 +31,7 @@ OWNER = config.OWNER_ID
 
 # Helpers aur inline modules ke liye global variables
 BOT_USERNAME = getattr(config, "BOT_USERNAME", "TamannaChatRobot")
-BOT_NAME = "Tamanna Chat Robot"
+BOT_NAME = "⏤꯭꯭⃜🦋꯭꯭‌𝐓𝝰‌𝗺꯭‌𝝰‌𝝶𝝶𝝰‌ـﮩ𝆺꯭𝅥𒐕꯭꯭꯭🌼꯭࿐ ｡"
 BOT_ID = None
 
 # Global dev client
