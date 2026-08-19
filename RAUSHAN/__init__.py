@@ -2,16 +2,17 @@ import asyncio
 import logging
 import time
 
+# Pyrogram import hone se PEHLE loop set karna mandatory hai
+try:
+    asyncio.get_event_loop()
+except RuntimeError:
+    loop = asyncio.new_event_loop()
+    asyncio.set_event_loop(loop)
+
 from motor.motor_asyncio import AsyncIOMotorClient as MongoCli
 from pyrogram import Client
 
 import config
-
-# Python 3.12+ / 3.14 fix
-try:
-    asyncio.get_event_loop()
-except RuntimeError:
-    asyncio.set_event_loop(asyncio.new_event_loop())
 
 logging.basicConfig(
     format="[%(asctime)s - %(levelname)s] - %(name)s - %(message)s",
@@ -28,7 +29,7 @@ db = mongo.Anonymous
 
 OWNER = config.OWNER_ID
 
-# Global dev client so plugins can import it
+# Global dev client
 dev = Client(
     "Dev",
     api_id=config.API_ID,
@@ -60,3 +61,4 @@ class AMBOT(Client):
     async def stop(self):
         await super().stop()
         LOGGER.info("🛑 Bot Stopped")
+        
