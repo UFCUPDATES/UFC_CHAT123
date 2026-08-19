@@ -2,7 +2,7 @@ import asyncio
 import logging
 import time
 
-# Pyrogram import hone se PEHLE loop set karna mandatory hai
+# Pyrogram import hone se pehle loop set karna
 try:
     asyncio.get_event_loop()
 except RuntimeError:
@@ -29,6 +29,11 @@ db = mongo.Anonymous
 
 OWNER = config.OWNER_ID
 
+# Helpers aur inline modules ke liye global variables
+BOT_USERNAME = getattr(config, "BOT_USERNAME", "TamannaChatRobot")
+BOT_NAME = "Tamanna Chat Robot"
+BOT_ID = None
+
 # Global dev client
 dev = Client(
     "Dev",
@@ -49,12 +54,18 @@ class AMBOT(Client):
         )
 
     async def start(self):
+        global BOT_USERNAME, BOT_NAME, BOT_ID
         await super().start()
         get_me = await self.get_me()
+
         self.id = get_me.id
         self.name = get_me.first_name
         self.username = get_me.username
         self.mention = get_me.mention
+
+        BOT_ID = get_me.id
+        BOT_NAME = get_me.first_name
+        BOT_USERNAME = get_me.username
 
         LOGGER.info(f"✅ Bot Started: @{self.username} ({self.id})")
 
