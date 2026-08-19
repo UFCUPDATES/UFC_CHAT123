@@ -1,12 +1,14 @@
 import asyncio
+import os
 import threading
 from flask import Flask
 
-# ✅ Fix for Python 3.12+ / 3.14: ensure event loop exists before pyrogram import side-effects
+# Fix for Python 3.10+ / 3.14 event loop initialization
 try:
-    asyncio.get_event_loop()
+    loop = asyncio.get_event_loop()
 except RuntimeError:
-    asyncio.set_event_loop(asyncio.new_event_loop())
+    loop = asyncio.new_event_loop()
+    asyncio.set_event_loop(loop)
 
 from RAUSHAN import LOGGER, AMBOT  # noqa: E402
 
@@ -17,14 +19,15 @@ def home():
     return "Bot is running"
 
 def run_flask():
-    # ✅ disable reloader, otherwise it spawns extra process and breaks bot
-    app.run(host="0.0.0.0", port=8000, debug=False, use_reloader=False)
+    # Dynamic port binding for Heroku/hosting environments
+    port = int(os.environ.get("PORT", 8000))
+    app.run(host="0.0.0.0", port=port, debug=False, use_reloader=False)
 
 async def run_bot():
     LOGGER.info("The PURVI CHAT BOT Started.")
     bot = AMBOT()
     await bot.start()
-    # keep bot alive
+    # Keep bot running
     await asyncio.Event().wait()
 
 def main():
@@ -35,3 +38,4 @@ def main():
 
 if __name__ == "__main__":
     main()
+    
