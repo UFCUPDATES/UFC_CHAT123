@@ -2,7 +2,6 @@ import asyncio
 import logging
 import time
 
-# Pyrogram import hone se pehle loop set karna
 try:
     asyncio.get_event_loop()
 except RuntimeError:
@@ -27,20 +26,12 @@ boot = time.time()
 mongo = MongoCli(config.MONGO_URL)
 db = mongo.Anonymous
 
-OWNER = config.OWNER_ID
+OWNER = getattr(config, "OWNER_ID", None)
 
-# Helpers aur inline modules ke liye global variables
+# Default fallback values for modules
 BOT_USERNAME = getattr(config, "BOT_USERNAME", "TamannaChatRobot")
 BOT_NAME = "⏤꯭꯭⃜🦋꯭꯭‌𝐓𝝰‌𝗺꯭‌𝝰‌𝝶𝝶𝝰‌ـﮩ𝆺꯭𝅥𒐕꯭꯭꯭🌼꯭࿐ ｡"
 BOT_ID = None
-
-# Global dev client
-dev = Client(
-    "Dev",
-    api_id=config.API_ID,
-    api_hash=config.API_HASH,
-    bot_token=config.BOT_TOKEN,
-)
 
 
 class AMBOT(Client):
@@ -72,4 +63,3 @@ class AMBOT(Client):
     async def stop(self):
         await super().stop()
         LOGGER.info("🛑 Bot Stopped")
-        
