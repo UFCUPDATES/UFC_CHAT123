@@ -2,13 +2,16 @@ from RAUSHAN import dev
 from pyrogram import filters
 from pyrogram.enums import ChatAction
 from pyrogram.types import Message
-import g4f
+from g4f.client import AsyncClient
 import asyncio
 import re
+import random
+from config import STICKER
 
 # ================= CONFIG =================
 
-BOT_USERNAME = "@TamannaRobot"   # without @
+BOT_USERNAME = "TamannaRobot"   # without @
+ai = AsyncClient()
 
 # ================= IGNORE CHECKS =================
 
@@ -53,7 +56,6 @@ async def smart_bot_handler(client, message: Message):
         return
 
     await message.reply_chat_action(ChatAction.TYPING)
-    await asyncio.sleep(1)
 
     try:
         prompt = f"""
@@ -64,7 +66,7 @@ Owner: @l_HEART_BEAT_l
 Channel: @UFC_UPDATES
 
 Rules:
-- Har msg ka short (1–2 line) Hindi/Hinglish reply 😊
+- Har msg ka short (1 line) Hindi/Hinglish reply 😊
 - Natural emoji use karo 💖🥀
 - Reply repeat na ho
 - Pyar aur respect se baat karo
@@ -76,12 +78,15 @@ User: {text}
 Tamanna:
 """
 
-        response = g4f.ChatCompletion.create(
-            model=g4f.models.gpt_4,
-            messages=[{"role": "user", "content": prompt}],
+        response = await asyncio.wait_for(
+            ai.chat.completions.create(
+                model="gpt-4o-mini",
+                messages=[{"role": "user", "content": prompt}],
+            ),
+            timeout=15,
         )
 
-        final_answer = str(response).strip()
+        final_answer = (response.choices[0].message.content or "").strip()
 
         if final_answer:
             await message.reply(final_answer)
@@ -90,3 +95,30 @@ Tamanna:
 
     except Exception:
         await message.reply("Thoda sa ruk jao na 🥀")
+
+
+# ================= STICKER REPLY =================
+
+# Users ke stickers emoji ke hisaab se yaad rakhta hai (restart pe reset)
+learned = {}
+
+
+@dev.on_message(filters.sticker & ~filters.bot)
+async def sticker_reply(client, message: Message):
+    if is_message_for_someone_else(message):
+        return
+
+    sticker = message.sticker
+    saved = learned.setdefault(sticker.emoji or "", [])
+
+    # Same emoji wala dusra sticker, warna random
+    choices = [s for s in saved if s != sticker.file_id] or STICKER
+
+    if sticker.file_id not in saved:
+        saved.append(sticker.file_id)
+        del saved[:-20]
+
+    try:
+        await message.reply_sticker(random.choice(choices))
+    except Exception as e:
+        print(f"Sticker reply error: {e}")
