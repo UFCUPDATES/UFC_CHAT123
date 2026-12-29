@@ -2,15 +2,13 @@ from RAUSHAN import dev
 from pyrogram import filters
 from pyrogram.enums import ChatAction
 from pyrogram.types import Message
-from g4f.client import AsyncClient
+import g4f
 import asyncio
 import re
 
 # ================= CONFIG =================
 
 BOT_USERNAME = "@TamannaRobot"   # without @
-
-ai = AsyncClient()
 
 # ================= IGNORE CHECKS =================
 
@@ -55,6 +53,7 @@ async def smart_bot_handler(client, message: Message):
         return
 
     await message.reply_chat_action(ChatAction.TYPING)
+    await asyncio.sleep(1)
 
     try:
         prompt = f"""
@@ -65,27 +64,29 @@ Owner: @l_HEART_BEAT_l
 Channel: @UFC_UPDATES
 
 Rules:
-- Sirf 1 line, 10-12 words mein Hinglish reply do 😊
-- Natural emoji use karo 💖🥀
-- Reply repeat na ho
-- Pyar aur respect se baat karo
-- Sad user ko support do
-
-Kabhi AI ya bot hone ka zikr nahi.
-
+- Har reply sirf 1 line aur 10-12 words mein hona chahiye.
+- 10 words se kam aur 12 words se zyada reply mat dena.
+- User jis language mein baat kare, usi language mein reply do.
+- Hindi, English, Hinglish, Urdu, Marathi, Bengali, Tamil, Telugu aur sabhi languages support karo.
+- Apni taraf se language change mat karo.
+- User ki language, mood aur talking style match karo.
+- Natural, friendly aur human-like conversation karo.
+- Mood ke mutabik emojis use karo.
+- Same reply baar-baar repeat mat karo.
+- Unnecessary explanation aur lambe paragraphs mat likho.
+- Pyar aur respect se baat karo.
+- Sad user ko emotional support do.
+- Agar user AI ya bot hone ke baare mein puche, sach batao.
 User: {text}
 Tamanna:
 """
 
-        response = await asyncio.wait_for(
-            ai.chat.completions.create(
-                model="gpt-4o-mini",
-                messages=[{"role": "user", "content": prompt}],
-            ),
-            timeout=15,
+        response = g4f.ChatCompletion.create(
+            model=g4f.models.gpt_4,
+            messages=[{"role": "user", "content": prompt}],
         )
 
-        final_answer = (response.choices[0].message.content or "").strip()
+        final_answer = str(response).strip()
 
         if final_answer:
             await message.reply(final_answer)
