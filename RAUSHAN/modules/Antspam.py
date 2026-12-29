@@ -2,13 +2,15 @@ from RAUSHAN import dev
 from pyrogram import filters
 from pyrogram.enums import ChatAction
 from pyrogram.types import Message
-import g4f
+from g4f.client import AsyncClient
 import asyncio
 import re
 
 # ================= CONFIG =================
 
 BOT_USERNAME = "@TamannaRobot"   # without @
+
+ai = AsyncClient()
 
 # ================= IGNORE CHECKS =================
 
@@ -53,7 +55,6 @@ async def smart_bot_handler(client, message: Message):
         return
 
     await message.reply_chat_action(ChatAction.TYPING)
-    await asyncio.sleep(1)
 
     try:
         prompt = f"""
@@ -64,7 +65,7 @@ Owner: @l_HEART_BEAT_l
 Channel: @UFC_UPDATES
 
 Rules:
-- Sirf 1 line, 10-12 words mein Hinglish reply do 🥰
+- Sirf 1 line, 10-12 words mein Hinglish reply do 😊
 - Natural emoji use karo 💖🥀
 - Reply repeat na ho
 - Pyar aur respect se baat karo
@@ -76,12 +77,15 @@ User: {text}
 Tamanna:
 """
 
-        response = g4f.ChatCompletion.create(
-            model=g4f.models.gpt_4,
-            messages=[{"role": "user", "content": prompt}],
+        response = await asyncio.wait_for(
+            ai.chat.completions.create(
+                model="gpt-4o-mini",
+                messages=[{"role": "user", "content": prompt}],
+            ),
+            timeout=15,
         )
 
-        final_answer = str(response).strip()
+        final_answer = (response.choices[0].message.content or "").strip()
 
         if final_answer:
             await message.reply(final_answer)
