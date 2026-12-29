@@ -26,10 +26,10 @@ boot = time.time()
 mongo = MongoCli(config.MONGO_URL)
 db = mongo.Anonymous
 
-OWNER = getattr(config, "OWNER_ID", None)
+OWNER = getattr(config, "8195333063", None)
 
 # Default fallback values for modules
-BOT_USERNAME = getattr(config, "BOT_USERNAME", "TamannaChatRobot")
+BOT_USERNAME = getattr(config, "BOT_USERNAME", "@TamannaRobot")
 BOT_NAME = "⏤꯭꯭⃜🦋꯭꯭‌𝐓𝝰‌𝗺꯭‌𝝰‌𝝶𝝶𝝰‌ـﮩ𝆺꯭𝅥𒐕꯭꯭꯭🌼꯭࿐ ｡"
 BOT_ID = None
 
