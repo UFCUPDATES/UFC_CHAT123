@@ -26,7 +26,7 @@ boot = time.time()
 mongo = MongoCli(config.MONGO_URL)
 db = mongo.Anonymous
 
-OWNER = getattr(config, "8195333063", None)
+OWNER = config.OWNER_ID
 
 # Default fallback values for modules
 BOT_USERNAME = getattr(config, "BOT_USERNAME", "@TamannaRobot")
@@ -63,3 +63,7 @@ class AMBOT(Client):
     async def stop(self):
         await super().stop()
         LOGGER.info("🛑 Bot Stopped")
+
+
+# Plugin decorators (@dev.on_message) ke liye
+dev = Client
