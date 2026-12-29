@@ -16,6 +16,18 @@ APIS = [
 async def ask_ai(prompt: str) -> str:
     messages = [{"role": "user", "content": prompt}]
 
+    # Pehle GPT-4 (free g4f)
+    try:
+        response = await asyncio.wait_for(
+            AsyncClient().chat.completions.create(model="gpt-4", messages=messages),
+            timeout=8,
+        )
+        answer = (response.choices[0].message.content or "").strip()
+        if answer:
+            return answer
+    except Exception as e:
+        print(f"GPT-4 fail: {type(e).__name__}")
+
     # Ek key band ho to agli try hogi
     async with aiohttp.ClientSession(timeout=aiohttp.ClientTimeout(total=8)) as session:
         for name, url, model in APIS:
@@ -36,9 +48,4 @@ async def ask_ai(prompt: str) -> str:
                 except Exception as e:
                     print(f"{name} fail: {type(e).__name__}")
 
-    # Sab band ho to free g4f
-    response = await asyncio.wait_for(
-        AsyncClient().chat.completions.create(model="gpt-4o-mini", messages=messages),
-        timeout=15,
-    )
-    return (response.choices[0].message.content or "").strip()
+    return "Thoda sa ruk jao na 🥀"
